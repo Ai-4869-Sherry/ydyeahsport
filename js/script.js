@@ -14,6 +14,7 @@ const PRODUCT_PAGE_SIZE = 20;
 
 let activeProductCategory = "all";
 let activeProductPage = 1;
+let showcaseProducts = [];
 
 async function fetchProductData() {
     if (window.location.protocol === "file:") {
@@ -137,27 +138,74 @@ function createProductCard(product) {
 PRODUCT IMAGE HOVER PRELOAD
 ========================= */
 
-function initializeProductImageSwaps(root = document) {
-    root
-        .querySelectorAll(".product-image-swap .product-image-secondary[data-src]")
-        .forEach(secondaryImage => {
-            const alternateSource = secondaryImage.getAttribute("data-src");
-            const swapContainer = secondaryImage.closest(".product-image-swap");
+// Only fetch alternate views near the viewport on hover-capable devices.
+const productHoverQuery = window.matchMedia("(any-hover: hover) and (any-pointer: fine)");
 
-            if (!alternateSource || !swapContainer) {
-                return;
+function loadProductAlternate(swapContainer) {
+    const image = swapContainer.querySelector(".product-image-secondary[data-src]");
+
+    if (!image || !swapContainer.isConnected) {
+        return;
+    }
+
+    const source = image.dataset.src;
+    image.removeAttribute("data-src");
+    image.loading = "eager";
+    image.fetchPriority = "low";
+
+    function onLoad() {
+        image.removeEventListener("error", onError);
+        swapContainer.classList.add("is-swap-ready");
+    }
+
+    function onError() {
+        image.removeEventListener("load", onLoad);
+        image.dataset.src = source;
+        image.removeAttribute("src");
+    }
+
+    image.addEventListener("load", onLoad, { once: true });
+    image.addEventListener("error", onError, { once: true });
+
+    image.src = source;
+}
+
+const productSwapObserver = "IntersectionObserver" in window
+    ? new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting && productHoverQuery.matches) {
+                productSwapObserver.unobserve(entry.target);
+                loadProductAlternate(entry.target);
             }
-
-            const preloader = new Image();
-
-            preloader.addEventListener("load", function () {
-                secondaryImage.src = alternateSource;
-                secondaryImage.removeAttribute("data-src");
-                swapContainer.classList.add("is-swap-ready");
-            });
-
-            preloader.src = alternateSource;
         });
+    }, { rootMargin: "300px 0px", threshold: 0 })
+    : null;
+
+function initializeProductImageSwaps(root = document) {
+    root.querySelectorAll(".product-image-swap").forEach(swapContainer => {
+        if (swapContainer.dataset.swapInitialized) {
+            return;
+        }
+
+        swapContainer.dataset.swapInitialized = "true";
+
+        swapContainer.addEventListener("pointerenter", event => {
+            if (event.pointerType !== "touch") {
+                productSwapObserver?.unobserve(swapContainer);
+                loadProductAlternate(swapContainer);
+            }
+        });
+
+        if (productHoverQuery.matches && productSwapObserver) {
+            productSwapObserver.observe(swapContainer);
+        }
+    });
+}
+
+function clearProductImageSwaps(root) {
+    root.querySelectorAll(".product-image-swap").forEach(swapContainer => {
+        productSwapObserver?.unobserve(swapContainer);
+    });
 }
 
 
@@ -165,16 +213,10 @@ function initializeProductImageSwaps(root = document) {
 PRODUCT SHOWCASE FILTER + PAGINATION
 ========================= */
 
-function getShowcaseProducts() {
-    return Array.from(
-        document.querySelectorAll(".product-showcase-section .product-card[data-category]")
-    );
-}
-
 function getFilteredShowcaseProducts() {
-    return getShowcaseProducts().filter(product => {
-        const productCategory = product.getAttribute("data-category");
-        return activeProductCategory === "all" || productCategory === activeProductCategory;
+    return showcaseProducts.filter(product => {
+        const category = String(product.category || "").trim().toLowerCase();
+        return activeProductCategory === "all" || category === activeProductCategory;
     });
 }
 
@@ -280,23 +322,18 @@ function renderProductPagination(totalPages) {
 }
 
 function renderProductPage() {
-    const allProducts = getShowcaseProducts();
-    const pagination = document.getElementById("product-pagination");
+    const productGrid = document.getElementById("product-grid");
 
-    if (!allProducts.length) {
-        if (pagination) {
-            pagination.innerHTML = "";
-        }
+    if (!productGrid) {
         return;
     }
+
+    clearProductImageSwaps(productGrid);
+    productGrid.replaceChildren();
 
     const filteredProducts = getFilteredShowcaseProducts();
 
     if (!filteredProducts.length) {
-        allProducts.forEach(product => {
-            product.style.display = "none";
-        });
-
         setProductStatus("No products found in this category.");
         renderProductPagination(0);
         return;
@@ -309,12 +346,14 @@ function renderProductPage() {
 
     const pageStart = (activeProductPage - 1) * PRODUCT_PAGE_SIZE;
     const pageEnd = pageStart + PRODUCT_PAGE_SIZE;
-    const visibleProducts = new Set(filteredProducts.slice(pageStart, pageEnd));
+    const fragment = document.createDocumentFragment();
 
-    allProducts.forEach(product => {
-        product.style.display = visibleProducts.has(product) ? "" : "none";
+    filteredProducts.slice(pageStart, pageEnd).forEach(product => {
+        fragment.appendChild(createProductCard(product));
     });
 
+    productGrid.appendChild(fragment);
+    initializeProductImageSwaps(productGrid);
     renderProductPagination(totalPages);
 }
 
@@ -373,9 +412,7 @@ async function loadProductShowcase() {
 
         productGrid.replaceChildren();
 
-        products.forEach(product => {
-            productGrid.appendChild(createProductCard(product));
-        });
+        showcaseProducts = products;
 
         if (!products.length) {
             setProductStatus("No products are currently available.");
@@ -383,7 +420,6 @@ async function loadProductShowcase() {
             return;
         }
 
-        initializeProductImageSwaps(productGrid);
         renderProductPage();
     } catch (error) {
         console.error("Failed to load Product Showcase:", error);
@@ -557,6 +593,40 @@ document.querySelectorAll(".nav-menu a").forEach(link => {
 
 
 /* =========================
+DEFERRED INTERACTIVE IMAGES
+========================= */
+
+function loadDeferredImages(root) {
+    if (!root) {
+        return;
+    }
+
+    root.querySelectorAll("img[data-src]").forEach(image => {
+        image.loading = "eager";
+        image.fetchPriority = "low";
+        image.src = image.dataset.src;
+        image.removeAttribute("data-src");
+    });
+}
+
+function observeNearby(root, callback) {
+    if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    observer.disconnect();
+                    callback();
+                }
+            });
+        }, { rootMargin: "300px 0px", threshold: 0 });
+        observer.observe(root);
+    } else {
+        callback();
+    }
+}
+
+
+/* =========================
 ABOUT GALLERY SLIDER
 ========================= */
 
@@ -572,6 +642,15 @@ ABOUT GALLERY SLIDER
 
     let currentSlide = 0;
     let autoPlayTimer = null;
+    let galleryNearby = false;
+    let galleryVisible = false;
+    const gallery = slides[0].closest(".about-gallery-slider");
+
+    function loadSlideImages() {
+        loadDeferredImages(slides[currentSlide]);
+        loadDeferredImages(slides[(currentSlide + 1) % slides.length]);
+        loadDeferredImages(slides[(currentSlide - 1 + slides.length) % slides.length]);
+    }
 
     function showSlide(index) {
         currentSlide = (index + slides.length) % slides.length;
@@ -586,12 +665,17 @@ ABOUT GALLERY SLIDER
 
         slides[currentSlide].classList.add("active");
 
+        if (galleryNearby) {
+            loadSlideImages();
+        }
+
         if (dots[currentSlide]) {
             dots[currentSlide].classList.add("active");
         }
     }
 
     function showNextSlide() {
+        galleryNearby = true;
         showSlide(currentSlide + 1);
     }
 
@@ -600,7 +684,7 @@ ABOUT GALLERY SLIDER
             clearInterval(autoPlayTimer);
         }
 
-        autoPlayTimer = setInterval(showNextSlide, 3000);
+        autoPlayTimer = galleryVisible ? setInterval(showNextSlide, 3000) : null;
     }
 
     if (nextButton) {
@@ -612,6 +696,7 @@ ABOUT GALLERY SLIDER
 
     if (previousButton) {
         previousButton.addEventListener("click", function () {
+            galleryNearby = true;
             showSlide(currentSlide - 1);
             restartAutoPlay();
         });
@@ -619,13 +704,33 @@ ABOUT GALLERY SLIDER
 
     dots.forEach((dot, index) => {
         dot.addEventListener("click", function () {
+            galleryNearby = true;
             showSlide(index);
             restartAutoPlay();
         });
     });
 
     showSlide(0);
-    restartAutoPlay();
+
+    observeNearby(gallery, function () {
+        galleryNearby = true;
+        loadSlideImages();
+    });
+
+    if ("IntersectionObserver" in window) {
+        const visibilityObserver = new IntersectionObserver(entries => {
+            galleryVisible = entries[0].isIntersecting;
+            if (galleryVisible) {
+                galleryNearby = true;
+                loadSlideImages();
+            }
+            restartAutoPlay();
+        });
+        visibilityObserver.observe(gallery);
+    } else {
+        galleryVisible = true;
+        restartAutoPlay();
+    }
 })();
 
 
@@ -680,10 +785,28 @@ ABOUT COMPANY MILESTONES
 
     let activeIndex = 0;
     let touchStartX = null;
+    let milestonesNearby = false;
 
-    function showMilestone(index) {
+    function loadMilestoneImages() {
+        loadDeferredImages(panels[activeIndex]);
+        // Adjacent main images support smooth next/previous transitions.
+        [panels[activeIndex - 1], panels[activeIndex + 1]].forEach(panel => {
+            if (panel) {
+                loadDeferredImages(panel.querySelector(".milestone-main-image"));
+            }
+        });
+    }
+
+    function showMilestone(index, requestedByUser = true) {
+        if (requestedByUser) {
+            milestonesNearby = true;
+        }
         const boundedIndex = Math.max(0, Math.min(index, panels.length - 1));
         activeIndex = boundedIndex;
+
+        if (milestonesNearby) {
+            loadMilestoneImages();
+        }
 
         track.style.transform = `translate3d(-${activeIndex * 100}%, 0, 0)`;
 
@@ -748,7 +871,11 @@ ABOUT COMPANY MILESTONES
         showMilestone(distance > 0 ? activeIndex - 1 : activeIndex + 1);
     }, { passive: true });
 
-    showMilestone(0);
+    showMilestone(0, false);
+    observeNearby(root, function () {
+        milestonesNearby = true;
+        loadMilestoneImages();
+    });
 })();
 
 

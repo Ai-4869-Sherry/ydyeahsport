@@ -13,7 +13,7 @@
         href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&amp;display=swap"
         rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.min.css" rel="stylesheet" />
-    <link href="/css/style.css?v=20260826-json-only" rel="stylesheet" />
+    <link href="/css/style.css?v=20261216-image-loading" rel="stylesheet" />
 </head>
 
 <body>
@@ -24,7 +24,7 @@ HEADER
         <div class="navbar">
             <div class="brand-area">
                 <a class="logo-link" href="/index.html">
-                    <img alt="YD Logo" src="/images/header/logo.png" />
+                    <img alt="YD Logo" src="/images/header/logo.png" loading="eager" />
                 </a>
             </div>
             <ul class="nav-menu">
@@ -56,7 +56,7 @@ PRODUCT HERO
 ===================== -->
     <section class="hero-new product-hero">
         <!-- Replace the src below with your own hero image path -->
-        <img alt="Products hero banner" class="hero-img" src="/images/other/40.png" />
+        <img alt="Products hero banner" class="hero-img" src="/images/other/40.png" loading="eager" fetchpriority="high" />
         <div class="hero-overlay">
         </div>
         <div class="hero-content">
@@ -179,7 +179,7 @@ FOOTER
             © YD Yeah Sport 2026
         </div>
     </footer>
-    <script data-cfasync="false" src="/js/script.js?v=20260826-json-only">
+    <script data-cfasync="false" src="/js/script.js?v=20261216-image-loading">
     </script>
     <script>
         (async function loadBoardProducts() {
@@ -210,9 +210,7 @@ FOOTER
 
                 productGrid.replaceChildren();
 
-                boardProducts.forEach(product => {
-                    productGrid.appendChild(createProductCard(product));
-                });
+                showcaseProducts = boardProducts;
 
                 if (!boardProducts.length) {
                     setProductStatus("No board products are currently available.");
@@ -224,7 +222,6 @@ FOOTER
                 activeProductPage = 1;
 
                 setProductStatus("");
-                initializeProductImageSwaps(productGrid);
                 renderProductPage();
             } catch (error) {
                 console.error("Failed to load BOARDS products:", error);

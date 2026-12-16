@@ -10,7 +10,7 @@
         <link crossorigin="anonymous" href="https://fonts.gstatic.com" rel="preconnect"/>
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&amp;display=swap" rel="stylesheet"/>
         <link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.min.css" rel="stylesheet"/>
-        <link href="/css/style.css?v=20260826-json-only" rel="stylesheet"/>
+        <link href="/css/style.css?v=20261216-image-loading" rel="stylesheet"/>
     </head>
     <body>
         <!-- =====================
@@ -21,7 +21,7 @@ HEADER
                 <!-- LOGO -->
                 <div class="brand-area">
                     <a class="logo-link" href="/index.html">
-                        <img alt="YD Logo" src="/images/header/logo.png"/>
+                        <img alt="YD Logo" src="/images/header/logo.png" loading="eager"/>
                     </a>
                 </div>
                 <!-- SEARCH -->
@@ -55,7 +55,7 @@ HERO BANNER
 ===================== -->
         <section class="hero-new">
             <!-- Replace the src below with your own hero image path -->
-            <img alt="Home hero banner" class="hero-img" src="/images/other/21.png"/>
+            <img alt="Home hero banner" class="hero-img" src="/images/other/21.png" loading="eager" fetchpriority="high"/>
             <div class="hero-overlay">
             </div>
             <div class="hero-content">
@@ -103,7 +103,7 @@ MORE THAN A MANUFACTURER
                 </div>
                 <div class="brand-story-visual">
                     <div class="brand-story-image-wrap">
-                        <img alt="YD product development and water sports performance" class="brand-story-image" src="/images/other/exhibition-3.jpg"/>
+                        <img alt="YD product development and water sports performance" class="brand-story-image" src="/images/other/exhibition-3.jpg" loading="lazy" decoding="async"/>
                         <div class="brand-story-floating-card">
                             <div class="brand-story-card-kicker">
                                 OUR ROLE &amp; PHILOSOPHY
@@ -169,7 +169,7 @@ WHY CHOOSE YD
                 <div class="why-list">
                     <div class="why-item reveal-left">
                         <div class="why-image">
-                            <img alt="Experienced" src="/images/other/factory-17.jpg"/>
+                            <img alt="Experienced" src="/images/other/factory-17.jpg" loading="lazy" decoding="async"/>
                         </div>
                         <div class="why-content reveal-right">
                             <h3>
@@ -194,12 +194,12 @@ WHY CHOOSE YD
                             </p>
                         </div>
                         <div class="why-image reveal-right">
-                            <img alt="Innovative" src="/images/other/factory-23.jpg"/>
+                            <img alt="Innovative" src="/images/other/factory-23.jpg" loading="lazy" decoding="async"/>
                         </div>
                     </div>
                     <div class="why-item">
                         <div class="why-image reveal-left">
-                            <img alt="Craftsmanship" src="/images/other/19.png"/>
+                            <img alt="Craftsmanship" src="/images/other/19.png" loading="lazy" decoding="async"/>
                         </div>
                         <div class="why-content reveal-right">
                             <h3>
@@ -224,7 +224,7 @@ WHY CHOOSE YD
                             </p>
                         </div>
                         <div class="why-image reveal-right">
-                            <img alt="Reliable" src="/images/other/46.jpg"/>
+                            <img alt="Reliable" src="/images/other/46.jpg" loading="lazy" decoding="async"/>
                         </div>
                     </div>
                 </div>
@@ -326,31 +326,31 @@ BUILT TO STANDARDS GALLERY
                 </div>
                 <div aria-label="YD manufacturing process gallery" class="process-gallery-grid">
                     <figure class="process-gallery-item process-gallery-item-1">
-                        <img alt="YD manufacturing process detail" src="/images/other/factory-20.jpg"/>
+                        <img alt="YD manufacturing process detail" src="/images/other/factory-20.jpg" loading="lazy" decoding="async"/>
                     </figure>
                     <figure class="process-gallery-item process-gallery-item-2">
-                        <img alt="YD craftsmanship and production process" src="/images/other/factory-24.jpg"/>
+                        <img alt="YD craftsmanship and production process" src="/images/other/factory-24.jpg" loading="lazy" decoding="async"/>
                     </figure>
                     <figure class="process-gallery-item process-gallery-item-3">
-                        <img alt="YD factory production line" src="/images/other/9.jpg"/>
+                        <img alt="YD factory production line" src="/images/other/9.jpg" loading="lazy" decoding="async"/>
                     </figure>
                     <figure class="process-gallery-item process-gallery-item-4">
-                        <img alt="YD factory manufacturing environment" src="/images/other/factory-25.jpg"/>
+                        <img alt="YD factory manufacturing environment" src="/images/other/factory-25.jpg" loading="lazy" decoding="async"/>
                     </figure>
                     <figure class="process-gallery-item process-gallery-item-5">
-                        <img alt="YD quality-focused production process" src="/images/other/factory-22.jpg"/>
+                        <img alt="YD quality-focused production process" src="/images/other/factory-22.jpg" loading="lazy" decoding="async"/>
                     </figure>
                     <figure class="process-gallery-item process-gallery-item-6">
-                        <img alt="YD product development and manufacturing" src="/images/other/factory-18.jpg"/>
+                        <img alt="YD product development and manufacturing" src="/images/other/factory-18.jpg" loading="lazy" decoding="async"/>
                     </figure>
                     <figure class="process-gallery-item process-gallery-item-7">
-                        <img alt="YD production workmanship detail" src="/images/other/25.jpg"/>
+                        <img alt="YD production workmanship detail" src="/images/other/25.jpg" loading="lazy" decoding="async"/>
                     </figure>
                     <figure class="process-gallery-item process-gallery-item-8">
-                        <img alt="YD workshop and product-making process" src="/images/other/factory-10.jpg"/>
+                        <img alt="YD workshop and product-making process" src="/images/other/factory-10.jpg" loading="lazy" decoding="async"/>
                     </figure>
                     <figure class="process-gallery-item process-gallery-item-9">
-                        <img alt="YD manufacturing and quality inspection process" src="/images/other/factory-16.jpg"/>
+                        <img alt="YD manufacturing and quality inspection process" src="/images/other/factory-16.jpg" loading="lazy" decoding="async"/>
                     </figure>
                 </div>
             </div>
@@ -444,7 +444,7 @@ BUILT TO STANDARDS GALLERY
                 © YD Yeah Sport 2026
             </div>
         </footer>
-        <script data-cfasync="false" src="/js/script.js?v=20260826-json-only">
+        <script data-cfasync="false" src="/js/script.js?v=20261216-image-loading">
         </script>
     </body>
 </html>
